@@ -170,7 +170,7 @@ Or enable it under **Settings → Plugins**.
 
 ### 4. Connect MCP (first time only)
 
-Complete OAuth when Cursor prompts you. The bundled `mcp.json` points at production:
+Use the [authorization option](./README.md#authentication--data-handling) available for your setup. The bundled `mcp.json` points at production:
 
 ```json
 {
@@ -206,7 +206,7 @@ Use this before opening a marketplace PR or tagging a release.
 | Symlink exists | `readlink ~/.cursor/plugins/local/lucid-dev` → `.../cursor` |
 | Plugin loads | **Settings → Plugins** shows Lucid enabled |
 | MCP connected | **Settings → Tools & MCP** shows `lucid` connected (green) |
-| OAuth works | First tool call succeeds without `needsAuth` |
+| Authorization works | First tool call succeeds without `needsAuth` using the configured authorization option |
 | Skill available | Typing `/lucid` in chat offers the Lucid skill |
 | Edit loop | Change `cursor/skills/lucid/SKILL.md`, restart/reload if needed, confirm behavior updates |
 | Logs | MCP log file contains `Successfully connected` (see below) |
@@ -264,7 +264,7 @@ Install via `/add-plugin lucid` from the marketplace.
 | `cursor/skills/` | Yes | Shipped skills |
 | `.cursor-plugin/marketplace.json` | Yes | Marketplace index |
 | `~/.cursor/plugins/local/lucid-dev` | **No** | Developer symlink only |
-| OAuth tokens | **No** | Stored by Cursor locally after sign-in |
+| OAuth tokens from interactive sign-in | **No** | Stored by Cursor locally after sign-in |
 
 Add `lucid-dev` to personal setup notes or an internal runbook — not to the repo.
 

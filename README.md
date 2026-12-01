@@ -6,7 +6,7 @@ The Lucid Model Context Protocol (MCP) server is a cloud-hosted bridge between y
 
 - **Endpoint:** `https://mcp.lucid.app/mcp`
 - **Transport:** Streamable HTTP
-- **Auth:** OAuth 2.0 with Dynamic Client Registration (DCR)
+- **Authorization:** Interactive OAuth 2.0 with Dynamic Client Registration (DCR) or Client ID Metadata Documents (CIMD), or Enterprise-managed authorization (cross-app access, or XAA) with supported clients and identity providers
 - **Plans:** Free, Individual, Team, and Enterprise. Not available on [FedRAMP](https://help.lucid.co/hc/en-us/articles/8780203563284) accounts.
 - **Marketplace listing:** [lucid.co/marketplace/e16391cc/lucid-mcp-server](https://lucid.co/marketplace/e16391cc/lucid-mcp-server)
 - **Setup guide:** [Integrate Lucid with AI tools using the Lucid MCP server](https://help.lucid.co/hc/en-us/articles/42578801807508-Integrate-Lucid-with-AI-tools-using-the-Lucid-MCP-server)
@@ -143,17 +143,21 @@ Admins on **Team** and **Enterprise** accounts can control whether users can con
 
 1. In your Lucid account, select **Admin** from the left-side panel.
 2. Click **Security** in the left-side menu.
-3. Select **Feature controls**.
+3. Select **AI controls**.
 4. Under **MCP access**, use the toggle next to **Allow users to connect**.
 5. Confirm with **Enable MCP** or **Disable MCP** in the modal.
+6. Select **Save changes**.
 
-Granting access allows users to connect from any AI client. To restrict access to specific AI tools, you'll need to disable the Lucid MCP server at the account level.
+Enabling MCP access lets users connect from compatible AI clients, subject to your account's security settings. Enterprise admins can use the domain allowlist to restrict which AI tools can authenticate with the Lucid MCP server. See [Lucid MCP server security and authorization](https://help.lucid.co/hc/en-us/articles/53780064823188-For-admins-Lucid-MCP-server-security-and-authorization).
+
+For Enterprise-managed authorization (cross-app access, or XAA), configure access through your organization's identity provider for a supported MCP client.
 
 ---
 
 ## Authentication & data handling
 
-- Authentication uses **OAuth 2.0** with Dynamic Client Registration (DCR).
+- **Interactive OAuth 2.0.** Sign in to Lucid and authorize the connection when your MCP client prompts you. Client registration uses DCR or CIMD, depending on the client.
+- **Enterprise-managed authorization (XAA).** Your organization grants access through its identity provider. With a supported MCP client and identity provider, sign in with your work account to use the provisioned connection without a separate Lucid consent prompt. See the [MCP Enterprise-Managed Authorization overview](https://blog.modelcontextprotocol.io/posts/enterprise-managed-auth/).
 - The Lucid MCP server can access any Lucid document you have permission to access within your account. It cannot access documents owned by users outside your account.
 - The server acts as a **pass-through** — it does not retain document content, user prompts, or queries. Your credentials are never shared outside your Lucid account.
 
