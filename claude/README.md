@@ -27,7 +27,10 @@ If Claude Code asks you to reload plugins, run `/reload-plugins`.
 
 ## Authentication
 
-The plugin connects to `https://mcp.lucid.app/mcp` over streamable HTTP. On first use, open `/mcp`, select the Lucid server, and complete the OAuth sign-in flow. No client secret is stored in this plugin.
+The plugin connects to `https://mcp.lucid.app/mcp` over streamable HTTP.
+
+- **Interactive OAuth 2.0.** On first use in Claude Code, open `/mcp`, select the Lucid server, and complete the OAuth sign-in flow when prompted.
+- **Enterprise-managed authorization (cross-app access, or XAA).** Where your Claude client and identity provider support XAA, your organization can provision the connection so you can sign in with your work account. See [Authentication & data handling](../README.md#authentication--data-handling).
 
 Team and Enterprise administrators must first enable MCP access under **Admin → Security → AI controls** in Lucid. Lucid MCP is not available for FedRAMP accounts.
 

@@ -10,7 +10,7 @@ This plugin bundles the Lucid MCP server configuration and a unified agent skill
 |:--|:--|
 | **Endpoint** | `https://mcp.lucid.app/mcp` |
 | **Transport** | Streamable HTTP |
-| **Auth** | OAuth 2.0 with Dynamic Client Registration (DCR) or CIMD |
+| **Authorization** | Interactive OAuth 2.0 with Dynamic Client Registration (DCR) or Client ID Metadata Documents (CIMD). The Lucid MCP server also supports Enterprise-managed authorization (cross-app access, or XAA) with supported clients and identity providers. |
 | **Plans** | Free, Individual, Team, and Enterprise. Not available on [FedRAMP](https://help.lucid.co/hc/en-us/articles/8780203563284) accounts. |
 
 Installing this plugin adds the Lucid MCP server via the bundled `mcp.json`. You can also connect manually in **Settings → Tools & MCP**:
@@ -25,15 +25,15 @@ Installing this plugin adds the Lucid MCP server via the bundled `mcp.json`. You
 }
 ```
 
-On first connect, complete the OAuth sign-in when Cursor prompts you. Lucid uses Dynamic Client Registration, so no fixed client ID or secret is required in the config.
+On first connect, follow the steps for the authorization option available in your setup. See [Authentication & data handling](#authentication--data-handling).
 
 ## Prerequisites
 
 1. **Admin access (Team/Enterprise):** An account admin must enable MCP in the Lucid Admin Panel:
-   - Open **Admin** → **Security** → **Feature controls**
+   - Open **Admin** → **Security** → **AI controls**
    - Under **MCP access**, enable **Allow users to connect**
-   - Confirm with **Enable MCP**
-2. **Authenticate:** After installing the plugin, connect the Lucid MCP server in Cursor and complete OAuth when prompted.
+   - Confirm with **Enable MCP**, then select **Save changes**
+2. **Connect Lucid:** After installing the plugin, connect the Lucid MCP server in Cursor and follow the authorization steps for your setup.
 
 Setup guide: [Integrate Lucid with AI tools using the Lucid MCP server](https://help.lucid.co/hc/en-us/articles/42578801807508-Integrate-Lucid-with-AI-tools-using-the-Lucid-MCP-server)
 
@@ -112,7 +112,8 @@ Export this Lucidchart page as PNG.
 
 ## Authentication & data handling
 
-- Authentication uses **OAuth 2.0** with Dynamic Client Registration (DCR) or CIMD.
+- **Interactive OAuth 2.0.** Complete the Lucid sign-in when Cursor prompts you. DCR or CIMD handles client registration without a fixed client ID or secret in `mcp.json`.
+- **Enterprise-managed authorization (XAA).** If your client and identity provider support XAA and your organization has provisioned the Lucid connection, sign in with your work account. See [Authentication & data handling for the Lucid MCP server](../README.md#authentication--data-handling).
 - The Lucid MCP server can access any Lucid document you have permission to access within your account. It cannot access documents owned by users outside your account.
 - The server acts as a **pass-through** — it does not retain document content, user prompts, or queries. Your credentials are never shared outside your Lucid account.
 
@@ -122,12 +123,12 @@ Export this Lucidchart page as PNG.
 
 | Symptom | Likely cause | What to do |
 |:--------|:-------------|:-----------|
-| MCP shows disconnected or prompts for auth | OAuth not completed or expired | Reconnect in **Settings → Tools & MCP** and complete sign-in |
-| Connection blocked on Team/Enterprise | Admin has not enabled MCP | Ask an admin to enable MCP under **Admin → Security → Feature controls** |
+| MCP shows disconnected or prompts for auth | Authorization is missing or expired | Reconnect in **Settings → Tools & MCP** and complete sign-in if prompted. For XAA, ask your admin to verify that your work account has access to the Lucid connection. |
+| Connection blocked on Team/Enterprise | Admin has not enabled MCP | Ask an admin to enable MCP under **Admin → Security → AI controls** |
 | Plugin enabled but Lucid tools are unavailable | MCP server not connected | Confirm `lucid` shows as connected in **Settings → Tools & MCP** |
 | FedRAMP account | MCP is not supported on FedRAMP | Use a non-FedRAMP Lucid account |
 | `/lucid` skill does not appear | Plugin not enabled | Enable Lucid under **Settings → Plugins** and reload Cursor if needed |
-| Tool calls fail after install | Stale auth or wrong account | Disconnect and reconnect OAuth; confirm you are signed into the intended Lucid account |
+| Tool calls fail after install | Stale authorization or wrong account | Reconnect Lucid and confirm you are signed in to the intended Lucid account for interactive OAuth or work account for XAA. |
 
 ## Support & feedback
 
