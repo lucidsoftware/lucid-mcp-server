@@ -19,10 +19,10 @@ For local testing or installation directly from this repository, add it as a plu
 
 If Claude Code asks you to reload plugins, run `/reload-plugins`.
 
-**Lucid** is also listed in Anthropic's public marketplace at [claude.com/marketplace/plugins/lucid](https://claude.com/marketplace/plugins/lucid), where you can discover it or install it from the official catalog:
+**Lucid** is also listed in Anthropic's public marketplace at [claude.com/marketplace/plugins/lucid](https://claude.com/marketplace/plugins/lucid), where you can discover it. In Claude Code (2.1.287 or later), run the following and search for Lucid:
 
 ```text
-/plugin install lucid@claude-plugins-official
+/plugin directory
 ```
 
 ## Authentication
