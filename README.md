@@ -103,10 +103,17 @@ See [cursor/README.md](cursor/README.md) for Cursor-specific setup, skills, and 
 
 ## Claude plugin
 
-The Lucid plugin is listed in [Anthropic's public marketplace](https://claude.com/marketplace/plugins/lucid). Install it with bundled MCP configuration and workflow guidance:
+The Lucid plugin is listed in [Anthropic's public marketplace](https://claude.com/marketplace/plugins/lucid). In Claude Code (2.1.287 or later), find it with the plugin directory, then install it with bundled MCP configuration and workflow guidance:
 
 ```bash
-/plugin install lucid@claude-plugins-official
+/plugin directory
+```
+
+Or install directly from this repository:
+
+```bash
+/plugin marketplace add lucidsoftware/lucid-mcp-server
+/plugin install lucid@lucid
 ```
 
 See [claude/README.md](claude/README.md) for direct repository installation, authentication, local development, and the plugin layout.
