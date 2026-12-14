@@ -1,13 +1,13 @@
 ---
 name: lucid-diagram-cloud-architecture
-description: Converts infrastructure and deployment code (Terraform/OpenTofu, CloudFormation/CDK, Pulumi, Azure Bicep/ARM, Kubernetes/Helm) into editable Lucid cloud architecture diagrams, or refines an existing diagram from such code. Use when the user supplies or points to that code and wants its cloud resources, connections, or boundaries visualized. Do not use for cloud architecture described only in prose, without code.
+description: 'Create or refine editable Lucid cloud and network architecture diagrams from infrastructure code, prose, inventories, or existing diagrams. Map AWS, Azure, GCP, or mixed-provider resources, connections, deployment topology, and security boundaries without deploying infrastructure.'
 ---
 
-# Cloud architecture from code
+# Cloud and network architecture
 
 ## Goal
 
-Turn repository code into an editable Lucidchart cloud architecture diagram using the Lucid MCP. Done means the diagram reflects the inspected code, uses appropriate provider shapes, and has passed structural and visual checks, with assumptions and gaps disclosed.
+Turn the supplied architecture evidence into an editable Lucidchart cloud architecture diagram using the Lucid MCP. Done means the diagram reflects the inspected sources, uses appropriate provider shapes, and has passed structural and visual checks, with assumptions and gaps disclosed.
 
 ## Why this skill exists
 
@@ -15,27 +15,31 @@ Infrastructure code mixes deployment dependencies, runtime connections, and conf
 
 ## Hard constraints
 
-- **Ground the diagram in code and distinguish assumptions from facts.** Reasonable assumptions are allowed when they help explain the architecture, but append `?` to each assumed resource, connection, or boundary label and explain its basis in the key, notes, or delivery summary; otherwise readers may mistake it for verified configuration.
+- **Ground the diagram in the supplied sources and distinguish assumptions from facts.** Reasonable assumptions are allowed when they help explain the architecture, but append `?` to each assumed resource, connection, or boundary label and explain its basis in the key, notes, or delivery summary; otherwise readers may mistake it for verified configuration.
 - **Inspect code without deploying it, and exclude secrets from diagrams and tool payloads.** Diagram creation does not require changing infrastructure or exposing credentials.
 - **Look up shape IDs and scripting methods in the Lucid MCP references.** Guessed names can fail or represent the wrong service.
 - **Distinguish script validation from visual verification.** Use script inspection and validation for corrections, and inspect PNGs to assess rendered readability. Report which pages were visually checked and disclose unavailable or stale previews.
 
 ## Inputs
 
-| Input                                             | Required? | Default or handling                                                                                                                      |
-| ------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Repository path, relevant files, or code snippets | Yes       | Use the supplied code or current repository when clearly intended; ask if no source is identifiable.                                     |
-| Service/directory and environment                 | No        | Infer a coherent scope from the code and state it. Ask if choosing among environments would materially change the diagram.               |
-| Detail level                                      | No        | Default to a service-level overview; aggregate repeated resources and disclose omissions.                                                |
-| Existing Lucid document URL or ID                 | For edits | Fetch and update that document. For a new-diagram request, create a Lucidchart document. Resolve the target before editing if ambiguous. |
-| Cloud provider or visual preferences              | No        | Infer providers from resource definitions and use their service icons. Honor explicit preferences.                                       |
-| Existing plan or sanitized inventory              | No        | Use as supplemental evidence and record its environment and provenance.                                                                  |
+| Input                                       | Required? | Default or handling                                                                                                                      |
+| ------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Code, prose, inventory, or existing diagram | Yes       | Read the supplied source or intended repository; code is not required for a prose or existing-diagram request.                           |
+| Service/directory and environment           | No        | Infer a coherent scope from the supplied sources and state it. Ask if choosing among environments would materially change the diagram.   |
+| Detail level                                | No        | Default to a service-level overview; aggregate repeated resources and disclose omissions.                                                |
+| Existing Lucid document URL or ID           | For edits | Fetch and update that document. For a new-diagram request, create a Lucidchart document. Resolve the target before editing if ambiguous. |
+| Cloud provider or visual preferences        | No        | Infer providers from resource definitions and use their service icons. Honor explicit preferences.                                       |
+| Existing plan or sanitized inventory        | No        | Use as supplemental evidence and record its environment and provenance.                                                                  |
 
 Ask only when missing information materially affects the result and cannot be inferred from the available input.
 
 ## Workflow
 
-### Step 1: Read the scoped code
+### Step 1: Read the scoped sources
+
+Read `lucid://skills/readme` first. For prose, inventory the stated services, participants, networks, boundaries, and connections directly; for an existing diagram, read and inspect its real items before refining. Do not demand infrastructure code when the user supplied another adequate source. Mark proposed designs as proposed and retain unresolved provider or network details. Use the code-specific guidance below only when code is part of the input.
+
+For all sources, use the provider-shape discovery in Step 3 and read `lucid://skills/diagram-layout` when arranging content with scripts. Ordinary canvas shapes and data APIs do not imply access to internal semantic cloud discovery, automatic relationship generation, or live refresh.
 
 **Input:** Source code and scope from the inputs above. **Output:** Relevant definitions, references, and unresolved configuration for one stated scope.
 
@@ -49,11 +53,11 @@ Useful inputs include:
 
 Use static inspection first. Do not run deployment code, Terraform apply, or cloud mutations to discover architecture. Existing user-supplied plans or sanitized inventories can clarify resolved values; label their environment and provenance. Source configuration describes intended architecture, not proof that resources are deployed. Exclude credentials and sensitive configuration values from diagrams and tool payloads.
 
-### Step 2: Map code to architecture elements
+### Step 2: Map sources to architecture elements
 
 **Input:** Definitions and references from Step 1. **Output:** An evidence-backed inventory of diagram nodes, boundaries, connections, and unknowns.
 
-Build a compact working inventory of resources, connections, boundaries, and material configuration, recording source paths and relevant symbols. For each item, plan its visible representation or record why it is omitted at the chosen detail level. Preserve useful resource addresses or logical IDs in notes so labels can remain readable. Application SDK calls can establish usage but do not prove ownership, region, or network placement. Show referenced external resources as external when their definitions are unavailable.
+Build a compact working inventory of resources, connections, boundaries, and material configuration, recording source paths/symbols, document items, or the supporting statements. For each item, plan its visible representation or record why it is omitted at the chosen detail level. Preserve useful resource addresses or logical IDs in notes so labels can remain readable. Application SDK calls can establish usage but do not prove ownership, region, or network placement. Show referenced external resources as external when their definitions are unavailable.
 
 | Evidence in the input                                         | Diagram element                                                                         |
 | ------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -104,7 +108,7 @@ Route by the represented cloud service, not by the language that declares it:
 | Physical network or on-premises equipment                                     | Discover through the document Script API                                                                     | `network.js`                      |
 | Other providers or custom services                                            | Browse/search the document's visible built-in and custom libraries                                           | Use the exact returned library ID |
 
-These are known library starting points, not permanent version pins. Prefer a newer available library for the **same provider/service or architecture** when discovered, verifying its shape IDs, meanings, and native dimensions. A cloud provider's managed Kubernetes icon (AKS, EKS, or GKE) is not a replacement for a Kubernetes Pod, Service, or Ingress icon and must not imply hosting absent from the code.
+These are known library starting points, not permanent version pins. Prefer a newer available library for the **same provider/service or architecture** when discovered, verifying its shape IDs, meanings, and native dimensions. A cloud provider's managed Kubernetes icon (AKS, EKS, or GKE) is not a replacement for a Kubernetes Pod, Service, or Ingress icon and must not imply hosting absent from the source.
 
 Terraform is an input language, not the destination shape library. For example, `aws_lambda_function` calls for an AWS Lambda icon, `azurerm_storage_account` for Azure Storage, and `google_compute_instance` for Google Compute Engine. Look up the actual shape identifiers; never derive a Lucid `className` from a Terraform resource type.
 
@@ -193,7 +197,7 @@ Size every icon from its catalog `defaultWidth` and `defaultHeight`, and preserv
 
 For an existing document, fetch its current content before planning edits so the plan uses its actual elements and preserves unrelated work.
 
-Place related services within evidenced boundaries, keep traffic direction consistent, and label connections with their meaning. Summarize repeated resources when an overview is more useful than individual instances; disclose aggregation and omitted detail. Use a legend or notes to distinguish assumptions, conditional resources, and deployment dependencies from confirmed runtime connections. Append `?` to labels for assumed resources, boundaries, and connections (for example, `External publisher ?` or `Reads orders ?`), and describe their basis in the key, notes, or delivery summary. A legend/key is optional; do not add one solely to explain assumptions. If a legend/key is present and the diagram includes assumptions, include `? = Assumption (not confirmed by the code)` in it.
+Place related services within evidenced boundaries, keep traffic direction consistent, and label connections with their meaning. Summarize repeated resources when an overview is more useful than individual instances; disclose aggregation and omitted detail. Use a legend or notes to distinguish assumptions, conditional resources, and deployment dependencies from confirmed runtime connections. Append `?` to labels for assumed resources, boundaries, and connections (for example, `External publisher ?` or `Reads orders ?`), and describe their basis in the key, notes, or delivery summary. A legend/key is optional; do not add one solely to explain assumptions. If a legend/key is present and the diagram includes assumptions, include `? = Assumption (not confirmed by the source)` in it.
 
 Surround every legend/key with a visible frame containing its title and all entries, with enough padding to keep text and line samples inside the border. Use a supported frame/container or a bordered rectangle behind the legend content, following the current specification. Keep this frame separate from architecture boundaries and route diagram connectors around it.
 
@@ -216,7 +220,7 @@ Icon labels can cause layout rework. Plan for them before choosing coordinates; 
 - **Labels render outside the icon.** AWS 2024 icon text appears centered below the icon's bounding box, not inside it, and can be much wider than the icon. Budget about 40 px below each icon for a one-line label of roughly 20 characters, and treat the label as about 7 px per character wide, centered on the icon. Use `inspect`'s rendered `footprint` once the shape exists; it includes external labels and takes precedence over estimates. Verify label placement and wrapping in the export for every library used.
 - **Keep connectors off label edges.** Do not attach a connector to the bottom of an icon whose label sits there, and do not route a line beneath a neighboring icon's label. Attach runtime connectors to the sides along the flow direction, and attach permission or deployment connectors to the top.
 - **Reserve space around line text.** Treat a connector label as a text box with its own clearance, not as empty space along the route. Leave a visible gap from nearby icon footprints, resource captions, arrowheads, bends, frame titles, and other labels. About one text-line height is a useful starting clearance; increase it when wrapping makes the label taller. Center labels on open segments with balanced space on either side, and place them beside or above their own line so it does not strike through the text. If there is no clear segment, lengthen the route or move the nodes instead of squeezing the label against a shape. Check the actual rendered label bounds rather than only the icon boxes.
-- **Use bands for layered relationships.** For a left-to-right flow, a useful starting layout, when these elements exist in the code, is:
+- **Use bands for layered relationships.** For a left-to-right flow, a useful starting layout, when these elements exist in the source, is:
     - a top band for identity and control-plane resources such as IAM roles, connected down to the tops of the resources they grant access to;
     - a middle band for the runtime data path, connected side to side;
     - a lower band for failure handling, such as dead-letter queues, and policy notes;
@@ -234,7 +238,7 @@ Before creation, use `lucid_validate_diagram_specification` when available and f
 
 **Input:** Step 4's validated specification or edit plan. **Output:** A document ID, editable URL, and current element IDs for verification and refinement.
 
-For a new diagram, call `create_diagram_from_specification` (commonly `lucid_create_diagram_from_specification`) using the current tool schema: a descriptive `title`, `product: "lucidchart"`, and the serialized specification in `standard_import_json`. Set `use_assisted_layout` consistently with the layout chosen in Step 4; use `false` for deliberately positioned shapes.
+For a new diagram, call `create_diagram_from_specification` (commonly `lucid_create_diagram_from_specification`) using the current tool schema: a descriptive `title`, `product: "lucidchart"`, and the serialized specification in `standard_import_json`. Default supported containers of ordinary service shapes to `assistedLayout: true`; users do not need to request Grid Layout. Keep page-level `use_assisted_layout: false` when positioning those containers, following the current specification. Leave nested-container boundaries, meaningfully spatial layouts, and unsupported containers freeform; supplying initial coordinates alone is not an exception. For a suitable diagram without containers, use page-level assisted layout. During local edits, preserve existing layout ownership; load `lucid://skills/assisted-layout` for scripted grid creation and changes.
 
 For an existing document, use the content fetched in Step 4 and refresh it if needed before mutation. Use runscript (`lucid_run_script`) to edit or refine the requested architecture, including shapes, labels, connections, and layout:
 

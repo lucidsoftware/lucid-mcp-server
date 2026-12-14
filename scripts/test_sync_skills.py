@@ -152,6 +152,7 @@ class SkillSyncVersionTests(unittest.TestCase):
 
     def test_dummy_skill_is_discovered_configured_and_synced(self):
         self.write("skills/lucid/SKILL.md", "existing")
+        self.write("skills/repo-only/SKILL.md", "keep in repository")
         self.write("skills/dummy-skill/SKILL.md", "dummy")
         targets = [self.target(name) for name in ("claude", "lucid", "cursor")]
         config_path = self.write(
@@ -159,6 +160,7 @@ class SkillSyncVersionTests(unittest.TestCase):
             json.dumps(
                 {
                     "source": "skills",
+                    "repoOnly": ["repo-only"],
                     "targets": [
                         {
                             "path": f"{name}/skills",

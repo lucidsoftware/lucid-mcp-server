@@ -24,7 +24,9 @@ With `--bump-version`, the script increases the **patch** version of every plugi
 
 ## Add a new skill
 
-Create a directory such as `skills/new-skill/` with a `SKILL.md`. When using the default `skills-sync.json`, the sync script detects skills absent from every target list, adds them to all three targets in the config, and copies them. `check` and `sync --dry-run` report the pending config update without writing it. If a skill should go to only some plugins, add it manually to those target lists before syncing. A custom `--config` remains explicit and is not updated automatically.
+For a repository-only skill, keep its source in `skills/` and list its directory name in `repoOnly` in `skills-sync.json`. Keep skills awaiting release in `deferred-skills/` until they are ready to move into `skills/`.
+
+Create a directory such as `skills/new-skill/` with a `SKILL.md`. When using the default `skills-sync.json`, the sync script detects skills absent from every target list and `repoOnly`, adds them to all three targets in the config, and copies them. `check` and `sync --dry-run` report the pending config update without writing it. If a skill should go to only some plugins, add it manually to those target lists before syncing. A custom `--config` remains explicit and is not updated automatically.
 
 ```bash
 python3 scripts/sync_skills.py sync --dry-run --bump-version --skill new-skill -v

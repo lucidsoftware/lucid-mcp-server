@@ -1,11 +1,19 @@
 ---
 name: lucid-diagram-bpmn
-description: Creates an editable Lucid BPMN 2.0 process diagram from a process description or step table, using BPMN shapes and sequence, message, and association flows. Use only when the user explicitly says "BPMN" or invokes this skill. Do not use for generic workflow, process diagram, or flowchart requests without "BPMN".
+description: 'Create and edit Lucid BPMN 2.0 process, collaboration, choreography, and conversation diagrams from descriptions or existing models. Use when the user explicitly requests BPMN or invokes this skill; generic process maps use the flowchart workflow.'
 ---
 
 ## Goal
 
 Turn the user's process description into an editable Lucid diagram using BPMN 2.0 notation. Strive to deliver a complete and polished diagram. Make sure text does not overlap a pool, lane, or shape border. Verify the structure and rendered layout, then provide the edit URL. Provide document JSON only when requested.
+
+## Choose the view and execution route
+
+Read `lucid://skills/readme`, then identify the requested view: internal process/collaboration, ordered interactions between participants (choreography), or grouped communication subjects (conversation). The process recipe below applies to process/collaboration; use the advanced notation sections for the other views.
+
+For existing diagrams or native scripted creation, discover and load `bpmn` and `basecanvasediting` with the document ID. Inspect actual items, pool/lane membership, markers, and flows before editing; use the native BPMN operations and preserve unrelated content. Read `lucid://skills/diagram-layout` for scripted layout. Native API class names and argument schemas come from the loaded documentation; the Standard Import names below are not Script API names.
+
+For new Standard Import documents, follow Steps 1–4 and `lucid://skills/diagram-specification`. For native scripting, use the same modeling and verification principles without requiring an import JSON round trip. Default new supported pools and swimlane containers to Grid Layout and follow `lucid://skills/assisted-layout`; the user need not know or request the feature. Keep existing grids enabled. Preserve existing freeform placement during local edits, and use freeform creation only when the source geometry carries meaning, the container nests other containers, or Grid Layout is unsupported.
 
 ## Why this skill exists
 
@@ -91,13 +99,13 @@ State your assumptions briefly before creating the diagram. Then proceed.
 
 ## Step 2: Read the diagram specification
 
-Before writing JSON, read `lucid://skills/diagram-specification` through the Lucid MCP's `get_mcp_resource` tool. Follow its BPMN shape, lane, and connector rules. For `assistedLayout` on lane containers, follow the manual-layout exception in this skill instead of the specification's general recommendation.
+Before writing JSON, read `lucid://skills/diagram-specification` through the Lucid MCP's `get_mcp_resource` tool. Follow its BPMN shape, lane, and connector rules. Use Grid Layout on supported pool/lane containers by default and verify lane membership after import. Set page-level and container-level flags separately as described below; a false page-level flag does not disable a container grid.
 
 ---
 
 ## Step 3: Design the Standard Import JSON
 
-The examples below illustrate BPMN modeling and provide parameter context. If their syntax, parameter names, or allowed values differ from the current tool descriptions/metadata or the live diagram specification, prefer those current sources. The manual-layout exception for `assistedLayout` described above still applies.
+The examples below illustrate BPMN modeling and provide parameter context. If their syntax, parameter names, or allowed values differ from the current tool descriptions/metadata or the live diagram specification, prefer those current sources. Preserve the selected freeform or Grid Layout mode.
 
 Build a single-page document by default:
 
@@ -143,7 +151,7 @@ Default to horizontal (`vertical: false`) — lanes stacked as rows, flow procee
         {"title": "Billing", "width": 200, "laneFill": "#F5F2FA"},
         {"title": "Warehouse", "width": 200, "laneFill": "#F1F8F3"}
     ],
-    "assistedLayout": false
+    "assistedLayout": true
 }
 ```
 
@@ -161,7 +169,7 @@ For an explicit branded-header request, change the container to `swimLanes`, rep
         {"title": "Billing", "width": 200, "headerFill": "#CC785C", "laneFill": "#F5F2FA"},
         {"title": "Warehouse", "width": 200, "headerFill": "#CC785C", "laneFill": "#F1F8F3"}
     ],
-    "assistedLayout": false
+    "assistedLayout": true
 }
 ```
 
@@ -169,7 +177,7 @@ For an explicit branded-header request, change the container to `swimLanes`, rep
 
 - `vertical: false` → lanes are stacked rows. Each `lane.width` is the row's HEIGHT (despite the name). Sum of lane widths must equal `boundingBox.h`.
 - `vertical: true` → lanes are columns. Each `lane.width` is the column's horizontal width. Sum must equal `boundingBox.w`.
-- Set `assistedLayout: false` on the `bpmnPool` or `swimLanes` container. This skill intentionally overrides the specification's general recommendation of `true` for lane containers: preserving the chosen coordinates keeps lane containment, shape proportions, connector routing, and label clearance predictable during validation and PNG inspection.
+- Set `assistedLayout: true` on new supported `bpmnPool` and `swimLanes` containers by default. Place scripted content through the grid API and verify lane membership and routing. Use `false` only for the exceptions in the execution-route guidance, not merely because initial coordinates were supplied. Do not disable an existing grid solely to apply freeform coordinates.
 - The participant name goes in `bpmnPool.title`. `swimLanes` has no equivalent participant-name field in the current import specification.
 - Lane `title` and `laneFill` are required on both container types; `swimLanes` also requires `headerFill`.
 - Apply the requested or company-standard palette when available. Otherwise, use distinct, light `laneFill` colors for adjacent lanes and coordinating colors across pools, while keeping text and connectors readable. `laneFill` works on `bpmnPool`; colored lane headers require the `swimLanes` exception.
@@ -371,7 +379,7 @@ Label the outgoing sequence flows of a conditional gateway split with their cond
 
 ## Layout rules
 
-BPMN reads left to right (or top to bottom in a vertical pool). Time flows from the start event toward the end event. Check the rendered result before delivery.
+BPMN reads left to right (or top to bottom in a vertical pool). Time flows from the start event toward the end event. In Grid Layout, express this order through cells and lane subsections, and use spacing/alignment options rather than moving grid-owned shapes to coordinates. The distances below are starting estimates for import geometry or freeform placement; inspect the grid's effective geometry after it settles. Check the rendered result before delivery.
 
 **Within a lane:**
 
@@ -403,7 +411,7 @@ Call `lucid_create_diagram_from_specification` with:
 
 - `title`: `"BPMN — [Process Name]"`
 - `product`: `"lucidchart"`
-- `use_assisted_layout`: `false` (preserve the chosen pool and shape positions)
+- `use_assisted_layout`: `false` for pool-based diagrams, while each supported pool/lane container has `assistedLayout: true`. This preserves the placement of pools on the page while their contents use Grid Layout. For diagrams without containers, follow the current specification's page-level layout guidance.
 - `standard_import_json`: your JSON string
 
 **Containment rule reminder:** Every shape inside the pool must have its entire bounding box within its target lane's usable rectangle (excluding the pool title bar and lane header). Shapes that clip the lane edge will not be auto-corrected.
@@ -458,3 +466,58 @@ If the user asks for JSON, use the Lucid `fetch` tool with the document ID to re
 Input: "Create a BPMN for a retailer: Sales receives an order, Billing checks payment, and Warehouse ships it if approved. Otherwise Sales rejects it."
 
 Output: one `bpmnPool` titled "Retailer" with Sales, Billing, and Warehouse lanes; a start event, tasks for the stated actions, an exclusive gateway for payment approval, and separate shipped and rejected end events. The lane handoffs use sequence flow because all three roles are inside the same participant. The two gateway branches have "Approved" and "Declined" labels; no message flow is added because the input names no other participant.
+
+## Choreography diagrams
+
+### Model interactions, not private work
+
+- A choreography shows the externally observable order of interactions among participants. It does not show the internal process owned by any one participant.
+- A choreography activity represents an interaction involving two or more participants. A choreography task is atomic and normally represents one initiating message with an optional response.
+- Use a concise business interaction name such as "Request quote" or "Confirm shipment," not a participant name or an internal implementation step.
+- Keep the initiating and responding participant bands consistent with the actual message direction.
+- Use a sub-choreography when the interaction expands into a separately understandable sequence. Use a call choreography only when invoking a reusable global choreography.
+- Use the multiple-participant marker only when a participant role can have multiple instances in that interaction.
+- Avoid pools and lanes around a standalone choreography. Participant bands already identify the parties to each interaction.
+- If the user also needs each participant's internal behavior, create or recommend a separate collaboration/process view rather than inserting private tasks into the choreography.
+- Do not use data objects or data stores in a choreography; they imply a central process data owner that this shared interaction view does not have.
+
+### Use flows correctly
+
+- Do not draw visible message flows between choreography activities. The participant bands and optional message envelopes express the message exchange; BPMN message flows are hidden in the choreography view.
+- Show an initiating message envelope when naming the exchanged message adds useful information. Show a response envelope only for a genuine return message, not merely because the API supports one.
+- Use gateways for branching and synchronization between interactions. Conditions in a choreography may depend only on information the relevant participants can know, normally information exchanged in earlier messages. The interaction order must not create an obvious send/receive deadlock.
+
+### Lay out the choreography
+
+- Keep participant names readable and the task-name band visually dominant.
+- Keep the same participant in the same band position across adjacent activities when practical. Change band order only when needed to communicate a different initiator or avoid misleading message direction.
+
+## Conversation diagrams
+
+### Model communication subjects
+
+- A conversation diagram is a simplified collaboration view. It shows which participants communicate about related business subjects without expanding every message or ordering every internal task.
+- A conversation node groups message flows that share a purpose or correlation, such as "Order," "Shipment," or "Invoice." Name the business subject or interaction domain, not a single action.
+- Every conversation involves at least two participants. Use pools for those participants and connect each involved participant to the conversation node with a conversation link.
+- Use a sub-conversation for a hierarchical breakdown of a broader conversation. Use a call conversation only when referencing a reusable global conversation.
+- Do not use conversation nodes as tasks, gateways, or milestones. They aggregate related message exchanges; they do not perform work or define execution order.
+
+### Use conversation links accurately
+
+- **A conversation node may connect only to conversation links. Never attach a message flow, sequence flow, association, data association, or any other connector type directly to a conversation node.**
+- A conversation link connects exactly one conversation node to a participant or an eligible interaction element within that participant.
+- Do not connect conversation nodes to each other with sequence flows, and do not use arrow direction to imply that conversations occur in a particular order.
+- Conversation links are double thin lines, not sequence flows or message flows. The BPMN RunScript API does not expose a conversation-link connector preset; do not silently substitute `messageFlow` and claim it is BPMN-correct.
+- If exact conversation-link notation cannot be produced with the available canvas line APIs, preserve the correct conversation-node and participant structure, explain the connector limitation, and ask before using an approximate visual treatment.
+- When the user needs individual message directions, senders, receivers, or timing, expand the subject into a collaboration or choreography view instead of overloading the high-level conversation map.
+- No message flow, sequence flow, task, or gateway is being used as a visual substitute for a conversation node or conversation link.
+
+### Lay out the conversation map
+
+- Treat the diagram as a compact relationship network. Place the most shared conversation subjects centrally and arrange participant pools around them.
+- Keep participant pools aligned on a simple perimeter or in two opposing columns. Avoid scattering pools between conversation nodes.
+- Place each conversation node near all of its participants, balancing link length and crossings. For multilateral conversations, favor central placement over proximity to only one participant.
+- Preserve the hexagonal shape of conversation nodes. Use short noun-phrase labels.
+- Route links directly and symmetrically where possible. Leave enough separation that paired thin lines remain distinguishable and do not visually merge with pool borders.
+- If processes are expanded inside pools, keep their sequence-flow layout visually subordinate to the conversation map.
+- The high-level communication structure is readable without tracing crossing links through unrelated participant pools.

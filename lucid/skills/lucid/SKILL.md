@@ -9,7 +9,7 @@ Use the currently exposed Lucid MCP tools as the source of truth.
 
 ## Workflow
 
-1. Match the user's goal to the most specific available Lucid MCP tool.
+1. Read `lucid://skills/readme` with `get_mcp_resource`, then match the user's goal to the most specific available Lucid MCP tool.
 2. Prefer stable IDs or URLs. Search/list before asking when discovery is possible.
 3. Read any required `lucid://...` resource before calling a tool that requires it.
 4. Fetch current document/page/item state before editing existing content.
@@ -19,11 +19,11 @@ Use the currently exposed Lucid MCP tools as the source of truth.
 
 ## Intent Routing
 
-- For discovery, history, folders, or unknown documents, use search/list tools before asking for an ID.
+- For discovery, history, folders, or unknown documents, use currently available search/list tools before asking for an ID. A supplied URL or ID takes precedence over title search. Follow the README route for this server variant; do not assume internal search APIs exist.
 - For large documents, search distinctive text first, then fetch only the relevant page or region when possible.
-- For document understanding, fetch the smallest useful scope and summarize only MCP-provided content.
+- For document understanding, fetch the smallest useful scope and summarize the inspected content. Follow pagination and visit all relevant pages for a whole-document summary; disclose partial coverage. For source-grounded summaries or provenance questions, read `lucid://skills/evidence-handling` and compare the actual supporting sources, not just the diagram's assertions.
 - For edits, fetch or search first to identify current page/item IDs and nearby context.
-- For creation, use the most specific creator available. For general diagram/import tools, follow all tool prerequisites and required resources.
+- For creation, use the most specific creator available and consider matching corporate/user templates as the README describes. Resolve the intended product, title, and source; return the created document link instead of relying on editor tabs or result panels. For general diagram/import tools, follow all tool prerequisites and required resources.
 - For export, sharing, comments, or collaboration, prefer exact document/thread IDs and report returned files, URLs, roles, or comment IDs.
 
 ## Source Dependency Gate
