@@ -43,6 +43,7 @@ class Target:
 class Config:
     source: Path
     targets: list[Target]
+    repo_only: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -99,13 +100,20 @@ def load_config(config_path: Path) -> Config:
                 manifest=REPO_ROOT / entry["manifest"] if entry.get("manifest") else None,
             )
         )
-    return Config(source=source, targets=targets)
+    repo_only = raw.get("repoOnly", [])
+    for name in repo_only:
+        if not (source / name / "SKILL.md").is_file():
+            raise ConfigError(f"repository-only skill '{name}' is missing its SKILL.md")
+        if any(name in target.skills for target in targets):
+            raise ConfigError(f"repository-only skill '{name}' is also in a plugin target")
+    return Config(source=source, targets=targets, repo_only=repo_only)
 
 
 def discover_new_skills(config: Config, only_skills: list[str] | None) -> list[str]:
     if not config.source.is_dir():
         return []
     configured = {name for target in config.targets for name in target.skills}
+    configured.update(config.repo_only)
     return sorted(
         path.name
         for path in config.source.iterdir()

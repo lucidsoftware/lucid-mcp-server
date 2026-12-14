@@ -1,6 +1,6 @@
 ---
 name: lucid-diagram-code
-description: 'Create or update editable Lucid diagrams for general code diagramming and comprehension, using code, repos, API definitions, or system descriptions. Use when asked to show or explain interactions, trace calls, map dependencies, or visualize execution flow in Lucid, even without the word “diagram”. Use for UML class diagrams, C4 context/container/component diagrams, sequence diagrams, call graphs, flowcharts based on code, and code explanations where a visual of structure, dependencies, or execution flow would help. Load this skill before creating or updating these Lucid diagrams, even after reading Lucid MCP resources such as `lucid://skills/readme`; those resources do not replace this workflow. For requests requiring enterprise architecture or cloud architecture modeling, prefer the relevant specialized skills. Excludes generating code from diagrams and business-process diagrams with no code involved.'
+description: 'Create or update editable Lucid diagrams for general code diagramming and comprehension, using code, repos, API definitions, or system descriptions. Use when asked to show or explain interactions, trace calls, map dependencies, or visualize execution flow in Lucid, even without the word “diagram”. Use for UML class/domain models and sequence diagrams from code or prose, C4 context/container/component diagrams, sequence diagrams, call graphs, flowcharts based on code, and code explanations where a visual of structure, dependencies, or execution flow would help. Load this skill before creating or updating these Lucid diagrams, even after reading Lucid MCP resources such as `lucid://skills/readme`; those resources do not replace this workflow. For requests requiring enterprise architecture or cloud architecture modeling, prefer the relevant specialized skills. Excludes generating code from diagrams and non-UML business-process diagrams with no code involved.'
 user-invocable: true
 metadata:
     version: 1.0
@@ -11,11 +11,11 @@ metadata:
 
 ## Goal
 
-Take code (a snippet, a package, or a whole repo) and produce an editable Lucid diagram that shows its structure at the right level of detail, or take an existing Lucid diagram and bring it in line with the code it describes. "Done" means the diagram exists, passes the checks in Step 6, and the user has been told what was inferred, what was left out, and why this scope and diagram type were chosen.
+Take code (a snippet, a package, or a whole repo) or a supplied UML/domain/scenario description and produce an editable Lucid diagram that shows its structure at the right level of detail, or take an existing Lucid diagram and bring it in line with the code it describes. "Done" means the diagram exists, passes the checks in Step 6, and the user has been told what was inferred, what was left out, and why this scope and diagram type were chosen.
 
 Pick the diagram type and level of detail from the scope of the code, and ask the user about scope when it is unclear or not specified (Step 2). Supported views include flowcharts, UML class diagrams, C4 diagrams (context, container, component), call graphs, and sequence diagrams.
 
-Use this skill for general code diagramming and comprehension: explaining implementation structure, dependencies, and execution flow. A feature or pipeline named in prose counts: find it in the repo (Step 1) and diagram what you find. The Lucid MCP's readme and spec resources (Step 4) are steps inside this workflow, so settle scope and diagram type before calling any creation tool.
+Use this skill for general code diagramming and comprehension: explaining implementation structure, dependencies, and execution flow. For a request about an existing implementation, find the named feature or pipeline in the repo (Step 1). For a supplied domain model or interaction scenario, model that description directly; a repository is not required. The Lucid MCP's readme and spec resources (Step 4) are steps inside this workflow, so settle scope and diagram type before calling any creation tool.
 
 When the requested outcome requires enterprise architecture modeling (such as business capabilities, application portfolios, or relationships across business and technology domains) or cloud architecture modeling (such as provider-specific infrastructure, deployment topology, networking, or security boundaries), defer to the relevant specialized skill when available, even if the input is code. A general code or C4 view can still include cloud services; their presence alone does not require switching skills. For a mixed request, use this skill for the implementation view and the specialized skill for its architecture view.
 
@@ -62,7 +62,7 @@ Two modes share one workflow:
 Read before you ask or draw. Skim enough to answer: how big is this, how is it divided, and what depends on what?
 
 - For a repo or folder: read manifests and entry points first (`package.json`, `build.sbt`, `pom.xml`, `docker-compose.yml`, `main.*`, route files, `angular.json`), then list top-level packages or modules and follow imports.
-- For a snippet or schema: read all of it.
+- For a snippet, schema, or prose model/scenario: read all of it. For prose, inventory the stated types, responsibilities, participants, and interactions; do not invent implementation members.
 - To update an existing diagram: skip this step and follow "Updating an existing diagram" instead.
 
 Record: approximate counts (files, classes or functions, services), the **natural divisions** (packages, layers, services, bounded contexts), and the **standout relationships** (one class everything depends on, a clear inheritance tree, a request path through three services, a cycle between two packages). You need these for Step 2 and for suggestions to the user.
@@ -132,6 +132,12 @@ For cloud provider shapes, also read the shape library resource named in the spe
 
 For C4 diagrams, also discover available script APIs with `lucid_get_script_catalog` and load `shapelibrary` and `basecanvasediting`. Use native C4 shapes and their separate editable text areas as described in the [C4 reference](references/c4.md). The Standard Import registry does not currently list C4-specific types.
 
+### Native UML creation and editing
+
+For class/domain models, discover and load `uml` and `basecanvasediting`, then read `lucid://skills/diagram-layout` to choose the layout owner. Default suitable new containers to Grid Layout; preserve meaningful spatial relationships and use the specialized generator when one owns the diagram. Use native compartments and relationship semantics. Plain association is the default when lifecycle ownership is unknown; composition needs evidence. The [UML reference](references/uml.md) covers code mappings and Standard Import when that route fits.
+
+For sequences, read `lucid://skills/sequence-diagram-specification` when using the sequence creator and load `uml` when scripting. Read and preserve existing sequence source and generator identity; edit through the documented generator/source methods. Do not ungroup a generated sequence or move its members as freeform shapes merely to correct layout. The markup owns participant and message order. Keep alternate paths, loops, replies, and concurrency faithful to the source scenario.
+
 ### Step 5: Build the diagram
 
 Read only the reference for each diagram type you will create or update. For a document with multiple diagram types, load the reference for each relevant page.
@@ -155,7 +161,7 @@ For the split, give each overview box `"actions": [{"type": "gotoPage", "pageId"
 
 - Keep at least 60px clearance between shapes and at least 80px of padding inside containers. Apply any larger spacing required by the selected reference.
 - Place related shapes next to each other. Long connectors between distant shapes are the usual cause of lines crossing unrelated boxes.
-- Assisted layout: use `use_assisted_layout: true` for diagrams without containers. When containers hold shapes, set `use_assisted_layout: false` and `assistedLayout: true` on each container, except containers that hold other containers, which get `assistedLayout: false`.
+- Default suitable new containers to Grid Layout without requiring the user to name it. For Standard Import, follow `lucid://skills/diagram-specification`: enable supported container grids and keep page-level layout off when positioning containers; use page-level layout for suitable diagrams without containers. Preserve meaningful spatial layouts and nested-container placement. For scripted grid creation or edits, read `lucid://skills/assisted-layout`; preserve existing layout ownership during local edits. Generated sequence diagrams retain their source-controlled layout.
 
 For sequence diagrams, use the PlantUML route in the [sequence reference](references/sequence.md). For C4 diagrams, use the native-shape scripting route in the [C4 reference](references/c4.md), including its document bootstrap for a new diagram. For other JSON-built diagrams, use the following creation route.
 
@@ -206,6 +212,8 @@ Give the user:
 6. **Rerun note:** the diagram is a snapshot. Ask the skill to update it when the code changes.
 
 ## Updating an existing diagram
+
+For a domain model or interaction scenario supplied in prose, compare the current diagram with those statements and requested changes. Use the native UML workflow above; repository discovery and code-diff instructions below apply only when code is the source. Preserve unrelated notes and relationships, and distinguish a proposed model from an implemented system.
 
 Goal: bring an existing Lucid diagram in line with the code it describes, changing only what differs. **The default is to update the existing document.** If the user asks for a new page or a new document with the new version of the code (for example "make a new version", "add a page for the updated code", "keep the old one"), that is supported: see Step E.
 

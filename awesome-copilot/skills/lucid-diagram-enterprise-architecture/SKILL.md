@@ -1,6 +1,6 @@
 ---
 name: lucid-diagram-enterprise-architecture
-description: 'Use this skill first for explicit enterprise architecture, ArchiMate, or business/application/technology architecture views, even when the source is code; lucid-diagram-code handles other code diagrams. Create or edit in Lucid with native ArchiMate 3.2/4.0 shapes or regular flowchart notation. Cloud infrastructure requests without an enterprise architecture view are outside this skill.'
+description: 'Use this skill for questions about linked LeanIX/Ardoq data and first for explicit enterprise architecture, ArchiMate, or business/application/technology architecture views, even when the source is code; lucid-diagram-code handles other code diagrams. Create or edit in Lucid with native ArchiMate 3.2/4.0 shapes or regular flowchart notation. Cloud infrastructure requests without an enterprise architecture view are outside this skill.'
 user-invocable: true
 metadata:
     version: 1.0
@@ -9,7 +9,18 @@ metadata:
 
 # Enterprise architecture diagram
 
-## Scope and notation
+## Read linked LeanIX and Ardoq data
+
+- For questions about an existing architecture, inspect it and answer without choosing notation or changing the document. Use the supplied document URL/ID; otherwise discover the intended document through the available search tools.
+- Check the document's API catalog and load `semanticdata` when available. If it is unavailable, explain that linked-data querying is unavailable in this session. An unavailable API is not evidence that the document has no linked data. Canvas inspection can still establish visible content, but cannot establish the provider's inventory or relationships.
+- Start with `listDatasets()` and select the requested provider by domain and display name. `getDatasetContext({datasetId})` supplies configured type names, relation names, hierarchy, and important fields. Inspect resource types and schemas when configuration is absent or more detail is needed; custom models need not use standard LeanIX/Ardoq names.
+- For what is drawn, use `listPageResources` on the requested page, then `getPageResources` for selected source fields. Group duplicate shapes by `(datasetId, resourceId)` and retain their block IDs for citations. A stale label or an unlinked lookalike does not establish record identity. Use `basecanvasediting` for visible labels, layout, and connectors.
+- For source records beyond that page, use focused `queryResources` calls or a schema-backed SPARQL query. Use `getResourceRelationships` for actual connections of known IDs. Preserve source/target direction and configured relation labels; incoming dependencies and outgoing dependencies answer different questions. Related records can exist without a shape on the page. Freehand connectors, shared owners, and type-level definitions do not establish a source-data relationship.
+- Follow continuation offsets with the same filters until the requested scope is covered. Relationship offsets apply separately to each anchor. Read property-name pages when discovering custom fields. Decode returned JSON property values: `false`, `0`, and `null` are values; `missing` and `tooLarge` do not supply a value. Never fill a missing field from a nearby record.
+- Ground the answer in the available document snapshot and name its page/source scope. Do not describe it as a live provider audit or a complete provider inventory. An empty or truncated result cannot prove absence upstream.
+- Return concise findings with source record IDs and document/page/shape citations where available. Cite all shapes representing a record when requested; use a source record citation when a related record has no shape. Distinguish linked facts, visible canvas content, and unresolved information in ordinary provider terminology.
+
+## Scope and notation when drawing
 
 - Use the requested ArchiMate version (3.2 or 4.0) or regular flowchart notation. If ArchiMate is requested without a version, ask; when interaction is unavailable, choose 3.2 and disclose it. If notation is unspecified, ask whether ArchiMate is needed; when interaction is unavailable, choose flowchart and disclose it.
 - Keep current, conditional, and planned architecture distinct. Do not place a proposed integration in a current-state view, including in its notes or legend.

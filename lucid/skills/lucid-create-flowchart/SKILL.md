@@ -1,6 +1,6 @@
 ---
 name: lucid-create-flowchart
-description: 'Create an editable Lucid flowchart to show the steps and decision branches of a process. Use when a flowchart is the intended diagram type.'
+description: 'Create or edit Lucid flowcharts and process maps, including ownership swimlanes, inserting steps, and reorganizing branches. Use when the requested view shows process steps and decisions; use editable Grid Layout for suitable new containers and preserve existing layout ownership.'
 user-invocable: true
 metadata:
     version: 1.0
@@ -14,6 +14,12 @@ Create an editable Lucid flowchart faithful to the user's source process.
 ## Load MCP guidance
 
 Use `get_mcp_resource` to read `lucid://skills/readme`, then `lucid://skills/diagram-layout-flowchart` and its linked `lucid://skills/diagram-layout` resource before building. Follow those resources for flow planning, shape semantics, placement, decision labels, routing, and verification. Load current Script API documentation as directed there.
+
+## Existing flows and ownership lanes
+
+Read the target document, resolve the page, and inspect the affected items and connectors before editing. Record the step/decision graph and actor ownership. Insert a step by creating and verifying the replacement path before removing the old direct connection; preserve unrelated branches and annotations.
+
+For ownership lanes, read `lucid://skills/diagram-layout-swimlane` and load `swimlanes`. Lanes represent actors; stages represent process order. Default new supported flowchart containers and swimlanes to Grid Layout; users do not need to request it by name. For these and existing grids, read `lucid://skills/assisted-layout` and load `assistedlayout`. Keep the grid enabled, place items by cells and returned subsection IDs, and reread after insertions. Use measured freeform placement for source-faithful spatial layouts or unsupported containers. Preserve an existing freeform layout during a local edit; when reorganizing the whole flow, prefer a grid where it fits. For Standard Import, follow the specification: container-level `assistedLayout: true` with page-level `use_assisted_layout: false`, or page-level `use_assisted_layout: true` for a flowchart without containers.
 
 ## Creation conventions
 

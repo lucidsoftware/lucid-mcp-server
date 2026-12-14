@@ -1,5 +1,12 @@
 {
   "source": "skills",
+  "repoOnly": [
+    "brainstorming",
+    "lucid-diagram-fishbone",
+    "lucid-review-diagram",
+    "lucid-workshop-board",
+    "map-user-flow"
+  ],
   "targets": [
     {
       "path": "claude/skills",
@@ -11,7 +18,17 @@
         "lucid-diagram-bpmn",
         "lucid-diagram-cloud-architecture",
         "lucid-diagram-code",
-        "lucid-create-flowchart"
+        "lucid-create-flowchart",
+        "creating-lucid-skills",
+        "find-and-use-lucid-templates",
+        "lucid-audit-artifacts",
+        "lucid-living-documents",
+        "lucid-onboarding",
+        "lucid-organize-items",
+        "lucid-project-planning",
+        "lucid-recreate-diagram",
+        "lucid-style-audit",
+        "lucid-style-from-source"
       ],
       "manifest": "claude/.claude-plugin/plugin.json"
     },
@@ -25,7 +42,17 @@
         "lucid-diagram-bpmn",
         "lucid-diagram-cloud-architecture",
         "lucid-diagram-code",
-        "lucid-create-flowchart"
+        "lucid-create-flowchart",
+        "creating-lucid-skills",
+        "find-and-use-lucid-templates",
+        "lucid-audit-artifacts",
+        "lucid-living-documents",
+        "lucid-onboarding",
+        "lucid-organize-items",
+        "lucid-project-planning",
+        "lucid-recreate-diagram",
+        "lucid-style-audit",
+        "lucid-style-from-source"
       ],
       "manifest": "lucid/plugin.json"
     },
@@ -39,7 +66,17 @@
         "lucid-diagram-bpmn",
         "lucid-diagram-cloud-architecture",
         "lucid-diagram-code",
-        "lucid-create-flowchart"
+        "lucid-create-flowchart",
+        "creating-lucid-skills",
+        "find-and-use-lucid-templates",
+        "lucid-audit-artifacts",
+        "lucid-living-documents",
+        "lucid-onboarding",
+        "lucid-organize-items",
+        "lucid-project-planning",
+        "lucid-recreate-diagram",
+        "lucid-style-audit",
+        "lucid-style-from-source"
       ],
       "manifest": "cursor/.cursor-plugin/plugin.json"
     }
