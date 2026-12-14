@@ -22,36 +22,5 @@
     "process-maps",
     "team-alignment",
     "visual-collaboration"
-  ],
-  "extensions": {
-    "com.openai": {
-      "interface": {
-        "brandColor": "#282C33",
-        "capabilities": [
-          "MCP",
-          "Documents",
-          "Diagrams",
-          "Whiteboarding",
-          "Collaboration",
-          "Export"
-        ],
-        "category": "Productivity",
-        "composerIcon": "./assets/lucid-cg100bg-whitemark.png",
-        "defaultPrompt": [
-          "Get me up to speed on a document and provide a summary with key insights.",
-          "Turn this code into a diagram that explains how it works.",
-          "Update my diagram based on these notes."
-        ],
-        "developerName": "Lucid Software",
-        "displayName": "Lucid",
-        "logo": "./assets/lucid-cg100bg-whitemark.png",
-        "longDescription": "Simplify your workflow by connecting ChatGPT or Codex to Lucid to generate new Lucidchart diagrams from conversations. Instantly create flowcharts, sequence diagrams, process maps, customer journey maps, and more. You can also search, edit, share, and summarize existing Lucid documents within ChatGPT & Codex. Give ChatGPT & Codex the foundational visual context needed to create code and plan projects without switching tools.",
-        "privacyPolicyURL": "https://lucid.co/privacy",
-        "shortDescription": "Diagram & align in Lucidchart",
-        "supportURL": "https://lucid.co/contact-us",
-        "termsOfServiceURL": "https://lucid.co/tos",
-        "websiteURL": "https://lucid.co/"
-      }
-    }
-  }
+  ]
 }

@@ -1,3 +1,5 @@
 .claude/
 __pycache__/
 *.pyc
+
+/dist/lucid-openai.zip

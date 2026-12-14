@@ -3,7 +3,7 @@
 
 awesome-copilot rejects plugins whose manifest lists more than 10 keywords, while
 the other marketplaces benefit from the full list. lucid/ stays the source of truth:
-this script mirrors it into awesome-copilot/ and trims "keywords" to the first
+this script mirrors it into awesome-copilot/ without the OpenAI extension and trims "keywords" to the first
 MAX_KEYWORDS entries, so put the most important tags first in lucid/plugin.json.
 
 Usage:
@@ -34,8 +34,12 @@ class SyncError(Exception):
 
 
 def awesome_copilot_manifest(source_manifest: Path) -> str:
-    """Return the manifest text for awesome-copilot/, with keywords trimmed."""
+    """Return the manifest text for awesome-copilot/, without OpenAI metadata and with keywords trimmed."""
     data = json.loads(source_manifest.read_text(encoding="utf-8"))
+    if "extensions" in data:
+        data["extensions"].pop("com.openai", None)
+        if not data["extensions"]:
+            del data["extensions"]
     keywords = data.get("keywords", [])[:MAX_KEYWORDS]
     for keyword in keywords:
         if not KEYWORD_PATTERN.fullmatch(keyword) or len(keyword) > MAX_KEYWORD_LENGTH:
