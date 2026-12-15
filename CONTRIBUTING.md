@@ -48,9 +48,17 @@ python3 scripts/sync_skills.py check --target cursor/skills
 
 If you intentionally remove a skill from a target's configuration, `sync` warns about its leftover directory. Review the removal, then run `python3 scripts/sync_skills.py sync --prune --bump-version` to delete stale skill directories and bump the affected plugin's patch version. The flag bumps each affected plugin once per sync, even if several skills change; a new skill takes precedence over existing skill edits. It does not bump versions when nothing changes, and it cannot recover a bump for files already synced without the flag. Run `python3 scripts/sync_skills.py check` after syncing and include the updated source skill, copied skills, configuration (if changed), and affected plugin manifests in your change.
 
+## OpenAI plugin ZIP
+
+Run `python3 scripts/build_openai_plugin.py` to create `dist/lucid-openai.zip`.
+The ZIP uses the working copies of Git-tracked files under `lucid/`. Stage new files before packaging.
+From `lucid/assets/`, the ZIP includes only the OpenAI logo. The archived `mcp.json` sets mixed authentication and carries forward the live OAuth settings.
+The ZIP uses the existing OpenAI app ID as its plugin name and dynamic client registration (DCR).
+Check the staged comparison for removed settings before publishing.
+
 ## Awesome-copilot plugin (`awesome-copilot/`)
 
-`awesome-copilot/` is generated from `lucid/` for submission to awesome-copilot, which allows at most 10 keywords per plugin. Do not edit it directly. It is a full copy of `lucid/` whose `plugin.json` keeps only the **first 10** `keywords`, so list the most important tags first in `lucid/plugin.json`. Each kept keyword must be lowercase letters, numbers, and hyphens, at most 30 characters.
+`awesome-copilot/` is generated from `lucid/` for submission to awesome-copilot, which allows at most 10 keywords per plugin. Do not edit it directly. It is a full copy of `lucid/` whose `plugin.json` omits `extensions.com.openai` and keeps only the **first 10** `keywords`, so list the most important tags first in `lucid/plugin.json`. Each kept keyword must be lowercase letters, numbers, and hyphens, at most 30 characters.
 
 After changing anything in `lucid/` (including after `sync_skills.py` updates `lucid/skills`), regenerate and commit the result:
 
