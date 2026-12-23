@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "lucid",
-  "version": "2.1.0",
-  "description": "Create Lucidchart diagrams, find Lucid documents, and eliminate context switching.",
+  "version": "2.1.1",
+  "description": "Create diagrams, flowcharts, process maps, and whiteboards your team can edit in Lucidchart and Lucidspark.",
   "author": {
     "name": "Lucid Software",
     "email": "support@lucid.co",
