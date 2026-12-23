@@ -62,7 +62,7 @@
         "logo": "./assets/lucid-cg100bg-whitemark.png",
         "longDescription": "Turn a conversation into a diagram or whiteboard your team can edit in Lucidchart and Lucidspark.\nDiagrams: Ask ChatGPT to create a flowchart, workflow diagram, process map and documentation, swimlane or BPMN diagram, architecture diagram, cloud or network diagram, UML or sequence diagram, entity relationship (ER) diagram, database schema, org chart, or mind map. Start from a prompt, your code, Mermaid, or a meeting transcript.\nWhiteboards: Set up a collaborative whiteboard for a brainstorming session, workshop, sprint planning session, or sprint retrospective with sticky notes and frames on a shared canvas. Sketch a wireframe or design, plan a roadmap or map a customer journey, and turn the board into a presentation.\nExisting work: Search, summarize, comment on, and share the files, documents, diagrams, and boards your team already has in your Lucid workspace, so an architecture diagram or process map becomes context for your next task.\nEverything ChatGPT creates is an editable Lucid document. Your team can keep diagramming, leave comments, and share it, which brings visual collaboration into the same conversation.\nConnectors work with your existing Lucid account, including Enterprise accounts with SSO.",
         "privacyPolicyURL": "https://lucid.co/privacy",
-        "shortDescription": "Create diagrams, flowcharts, process maps, and whiteboards your team can edit in Lucidchart and Lucidspark.",
+        "shortDescription": "Diagram & align in Lucidchart",
         "supportURL": "https://lucid.co/contact-us",
         "termsOfServiceURL": "https://lucid.co/tos",
         "websiteURL": "https://lucid.co/"
