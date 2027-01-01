@@ -72,6 +72,7 @@ For other clients, follow the MCP-setup docs for your tool of choice and use the
 | GitHub Copilot | [Extend Copilot Chat with MCP](https://docs.github.com/en/copilot/how-tos/provide-context/use-mcp/extend-copilot-chat-with-mcp) |
 | Cursor | [MCP context](https://cursor.com/docs/context/mcp); install via `/add-plugin lucid` — see [Cursor plugin](#cursor-plugin) below |
 | Windsurf | [Configuring your first MCP server](https://windsurf.com/university/tutorials/configuring-first-mcp-server) |
+| Agent Foundation (a13n) | [Built-in preset](https://a13n.dev/integrations/#lucid) |
 
 This is not an exhaustive list — the Lucid MCP server works with any MCP-compatible client.
 
@@ -140,6 +141,21 @@ Some clients require you to edit a JSON config file directly.
   "command": "npx",
   "args": ["-y", "mcp-remote", "https://mcp.lucid.app/mcp"]
 }
+```
+
+**Agent Foundation (a13n):**
+
+Lucid is listed as a built-in remote MCP preset in [Agent Foundation (a13n)](https://a13n.dev/integrations/#lucid). Harness UI YAML configuration:
+
+```yaml
+schema_version: "2"
+kind: mcp_server
+id: mcp-lucid
+name: Lucid
+transport:
+  url: https://mcp.lucid.app/mcp
+  oauth:
+    registration: dcr
 ```
 
 ---
